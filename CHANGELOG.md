@@ -8,6 +8,8 @@ As versões até a 4.0.0 foram reconstruídas a partir do histórico de commits 
 
 ## [Não publicado]
 
+## [5.2.1] - 2026-11-26
+
 ### Corrigido
 
 - GitHub: um comentário de linha fora do diff do PR (uma regra que aponta código antigo de um arquivo alterado, por exemplo) fazia o GitHub recusar a review inteira (`Position could not be resolved`), e todos os comentários de linha iam para o comentário principal sem o arquivo nem a linha. Agora só os de fora do diff vão para o comentário principal, com o link da linha (`📍 arquivo linha N (fora do diff do PR)`); os outros saem na linha. Bitbucket e GitLab não mudam.
@@ -1123,7 +1125,8 @@ Falsos positivos que deixam de ser reportados:
 - CLI `danger-bot` com os comandos `create-plugin` (`new`), `list` (`ls`), `generate-dangerfile` (`gen`), `validate` e `info`.
 - Guias de instalação, CLI, arquitetura e configuração de pipelines em `docs/`.
 
-[Não publicado]: https://github.com/felipeduarte26/danger-bot/compare/v5.2.0...HEAD
+[Não publicado]: https://github.com/felipeduarte26/danger-bot/compare/v5.2.1...HEAD
+[5.2.1]: https://github.com/felipeduarte26/danger-bot/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/felipeduarte26/danger-bot/compare/v5.1.2...v5.2.0
 [5.1.2]: https://github.com/felipeduarte26/danger-bot/compare/v5.1.1...v5.1.2
 [5.1.1]: https://github.com/felipeduarte26/danger-bot/compare/v5.1.0...v5.1.1
