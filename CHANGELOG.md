@@ -8,6 +8,12 @@ As versões até a 4.0.0 foram reconstruídas a partir do histórico de commits 
 
 ## [Não publicado]
 
+## [5.2.2] - 2026-11-27
+
+### Corrigido
+
+- GitHub: a tabela do comentário principal (erros, avisos, mensagens e relatórios) ocupa a largura toda do comentário, mesmo com pouco conteúdo. O GitHub deixa a tabela da largura do conteúdo (`width: max-content`) e ignora o `width="100%"` das células; uma imagem transparente com largura grande e altura 0 no primeiro cabeçalho resolve. O patch do Danger mudou: a versão nova reaplica o patch sozinha no `npm install`.
+
 ## [5.2.1] - 2026-11-26
 
 ### Corrigido
@@ -1125,7 +1131,8 @@ Falsos positivos que deixam de ser reportados:
 - CLI `danger-bot` com os comandos `create-plugin` (`new`), `list` (`ls`), `generate-dangerfile` (`gen`), `validate` e `info`.
 - Guias de instalação, CLI, arquitetura e configuração de pipelines em `docs/`.
 
-[Não publicado]: https://github.com/felipeduarte26/danger-bot/compare/v5.2.1...HEAD
+[Não publicado]: https://github.com/felipeduarte26/danger-bot/compare/v5.2.2...HEAD
+[5.2.2]: https://github.com/felipeduarte26/danger-bot/compare/v5.2.1...v5.2.2
 [5.2.1]: https://github.com/felipeduarte26/danger-bot/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/felipeduarte26/danger-bot/compare/v5.1.2...v5.2.0
 [5.1.2]: https://github.com/felipeduarte26/danger-bot/compare/v5.1.1...v5.1.2

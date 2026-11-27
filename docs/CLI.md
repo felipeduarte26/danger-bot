@@ -359,7 +359,7 @@ DANGER BOT - PROJECT INFO
 ============================================================
 
 Name:        @felipeduarte26/danger-bot
-Version:     5.2.1
+Version:     5.2.2
 Description: Conjunto modular de plugins Danger JS
 
 Platforms:
