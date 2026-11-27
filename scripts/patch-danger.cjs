@@ -195,14 +195,28 @@ const GITHUB_LOGO = [
 // ignora o width="100%" das células. Casa com os textos já traduzidos (cabecalho de
 // erros/avisos/mensagens), então vem depois deles na lista. O marcador é o
 // TABLE_ROWS_MARKER de src/helpers.ts.
+//
+// Largura: o CSS do GitHub deixa a tabela com `width: max-content; max-width: 100%` (a
+// largura do conteúdo, até a do comentário) e remove `style` e `<col>`. Uma imagem
+// transparente com width="10000" height="0" no primeiro cabeçalho faz a tabela querer ser
+// mais larga que o comentário: o max-width a deixa com 100%, e a imagem (max-width: 100%,
+// altura 0) encolhe junto, sem aparecer. O PNG fica em assets/spacer.png deste repositório
+// (o GitHub remove imagens `data:`).
 const GITHUB_SINGLE_TABLE = [
   [
     "tabela unica (funcao)",
     "function table(name, defaultEmoji, violations) {",
     String.raw`// DANGER-BOT: erros, avisos, mensagens e relatórios numa tabela só (mesma largura)
 var DANGER_BOT_ROWS = "<!-- danger-bot:table-rows -->";
+// imagem transparente larga no primeiro cabeçalho: a tabela ocupa a largura do comentário
+var DANGER_BOT_SPACER = "<img width=\"10000\" height=\"0\" align=\"right\" alt=\"\" src=\"https://raw.githubusercontent.com/felipeduarte26/danger-bot/main/assets/spacer.png\">";
 function isDangerBotRows(markdown) {
     return typeof markdown.message === "string" && markdown.message.indexOf(DANGER_BOT_ROWS) === 0;
+}
+function withDangerBotSpacer(html) {
+    var start = html.indexOf("<th width=\"100%\"");
+    var end = start < 0 ? -1 : html.indexOf("</th>", start);
+    return end < 0 ? html : html.slice(0, end).concat(DANGER_BOT_SPACER, html.slice(end));
 }
 function dangerBotTable(sections, markdowns) {
     var visible = sections.filter(function (section) { return !noViolationsOrAllOfThemEmpty(section[2]); });
@@ -220,7 +234,7 @@ function dangerBotTable(sections, markdowns) {
     if (visible.length === 0) {
         body = "<tbody>";
     }
-    return "\n<table>\n  ".concat(body, "\n").concat(reports.join("\n"), "</tbody>\n</table>\n");
+    return withDangerBotSpacer("\n<table>\n  ".concat(body, "\n").concat(reports.join("\n"), "</tbody>\n</table>\n"));
 }
 function table(name, defaultEmoji, violations) {`,
   ],
