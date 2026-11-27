@@ -185,6 +185,8 @@ Os plugins sao executados **sequencialmente** por `runPlugins()`. Se um plugin l
 
 `sendFail`/`sendWarn` com `file` e `line` publicam um comentario inline via `markdown()` e guardam a ocorrencia num resumo. O `flushSummaries()`, no fim da execucao, emite na tabela principal um `fail`/`warn` por titulo (ate 3 ocorrencias com o arquivo; acima disso, a contagem) — e esse `fail` que reprova o build. Antes do flush essas ocorrencias nao estao em `results.fails`; quem precisa do total (ex.: `google-chat-notification`) usa `getPendingSummaryCounts()`.
 
+No GitHub, o Danger manda os comentarios de linha numa review so, e o GitHub recusa a review inteira se uma linha nao esta no diff do PR. Por isso, no fim da execucao (depois do `flushSummaries()`), `src/inline-diff.ts` tira do inline os resultados cuja linha esta fora do diff: eles vao para o comentario principal com o link da linha (`📍 arquivo linha N (fora do diff do PR)`), e os outros continuam inline. Bitbucket e GitLab nao mudam.
+
 ### Build em CommonJS e import()
 
 O build e CommonJS (`module: CommonJS`), e o TypeScript troca `import()` por `require()`. Para pacotes so-ESM (`eld`, `dictionary-pt`) e para os plugins locais (carregados por URL `file://`), use `importModule()` de `src/native-import.ts`, que mantem o `import()` nativo do Node.

@@ -8,6 +8,10 @@ As versões até a 4.0.0 foram reconstruídas a partir do histórico de commits 
 
 ## [Não publicado]
 
+### Corrigido
+
+- GitHub: um comentário de linha fora do diff do PR (uma regra que aponta código antigo de um arquivo alterado, por exemplo) fazia o GitHub recusar a review inteira (`Position could not be resolved`), e todos os comentários de linha iam para o comentário principal sem o arquivo nem a linha. Agora só os de fora do diff vão para o comentário principal, com o link da linha (`📍 arquivo linha N (fora do diff do PR)`); os outros saem na linha. Bitbucket e GitLab não mudam.
+
 ## [5.2.0] - 2026-11-06
 
 ### Adicionado

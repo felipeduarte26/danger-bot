@@ -287,6 +287,14 @@ export function executeDangerBot(
       // Mesmo se um plugin falhar, os fails/warns inline já emitidos precisam ir
       // para a tabela principal (é o que reprova o build). No-op se já rodou.
       flush();
+      // GitHub: comentário de linha fora do diff vai para o comentário principal, com o link
+      // da linha. Um só deles faria o GitHub recusar a review inteira (todos sairiam sem linha).
+      try {
+        const { moveOutOfDiffComments } = await import("./inline-diff");
+        await moveOutOfDiffComments();
+      } catch (error) {
+        console.error("Danger Bot: erro ao conferir os comentários fora do diff:", error);
+      }
       if (callbacks?.onFinally) {
         await callbacks.onFinally();
       }

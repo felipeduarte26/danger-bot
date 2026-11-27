@@ -67,7 +67,7 @@ O histórico fica no [CHANGELOG.md](CHANGELOG.md), no formato [Keep a Changelog 
 3. `ignore_files` (globs `*`, `**`, `?`) é aplicado **mutando** `danger.git.modified_files`/`created_files`: nenhum plugin vê os arquivos ignorados.
 4. `local_plugins` são carregados com `importModule()` (`import()` nativo) e entram **antes** do `google-chat-notification`, que é sempre movido para o fim.
 5. `runPlugins()` registra os ativos (`setActivePlugins`) e roda **em sequência**. Um plugin que lança erro para a execução e chama `onError`.
-6. `flushSummaries()` roda no `finally` (mesmo com erro) e publica os resumos de fail/warn.
+6. `flushSummaries()` roda no `finally` (mesmo com erro) e publica os resumos de fail/warn. Em seguida, no GitHub, `moveOutOfDiffComments()` ([src/inline-diff.ts](src/inline-diff.ts), interno) tira do inline os resultados cuja linha não está no diff do PR: eles vão para o comentário principal com o link da linha.
 7. A Promise da execução é registrada com o `schedule()` do Danger, que espera ela terminar antes de publicar os comentários.
 
 ### Modelo Dart ([src/dart/](src/dart/)) — obrigatório nos plugins Flutter
@@ -109,6 +109,7 @@ Internos: `src/dart/internal/` tem o lexer e o parser (também usados pelo prima
 - Sem `file`/`line`, `sendFail`/`sendWarn` chamam `fail()`/`warn()` direto.
 - Mensagens idênticas (tipo + arquivo + linha + texto) são descartadas no mesmo processo (`isDuplicate`).
 - Antes do flush, as ocorrências inline não estão em `results.fails`. Quem precisa do total usa `getPendingSummaryCounts()`.
+- **GitHub: linha fora do diff.** O Danger manda os comentários de linha numa review só, e o GitHub recusa a review inteira se uma linha não está no diff (`Position could not be resolved` no log): todos iriam para o comentário principal, sem arquivo nem linha. Por isso, no fim do `executeDangerBot`, os que estão fora do diff (adicionadas e de contexto contam como dentro) viram resultado do comentário principal com `📍 [arquivo linha N](link) (fora do diff do PR)` depois do título. Plugin que aponta código antigo de um arquivo alterado não derruba os outros comentários; mesmo assim, prefira apontar só o que o PR adiciona (`readWithDiff` + `isAdded`).
 
 ### Build CommonJS e `import()`
 
