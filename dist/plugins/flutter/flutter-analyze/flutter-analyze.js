@@ -52,6 +52,8 @@ var __importStar =
     };
   })();
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.translateFlutterAnalyzeMessage = translateFlutterAnalyzeMessage;
+exports.getDocumentationLink = getDocumentationLink;
 /**
  * Flutter Analyze Plugin
  * Roda `flutter analyze` nos arquivos .dart criados/modificados e publica cada
@@ -65,8 +67,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const child_process_1 = require("child_process");
 const fs = __importStar(require("fs"));
 const _types_1 = require("../../../types.js");
+const analyzer_diagnostics_1 = require("./analyzer-diagnostics");
 /** Gerados que não vão para o analyze (lista do plugin, menor que `DartPath.isGenerated`). */
 const SKIPPED_GENERATED_SUFFIXES = [".g.dart", ".freezed.dart", ".mocks.dart"];
+/** Códigos que saíram sem tradução nesta execução (vão para o log do CI). */
+const untranslated = new Set();
 exports.default = (0, _types_1.createPlugin)(
   {
     name: "flutter-analyze",
@@ -90,6 +95,7 @@ exports.default = (0, _types_1.createPlugin)(
       );
       return;
     }
+    untranslated.clear();
     try {
       const analyzeCmd = `flutter analyze ${dartFiles.join(" ")} --no-congratulate --fatal-warnings --fatal-infos`;
       let analyzeOutput = "";
@@ -147,6 +153,11 @@ exports.default = (0, _types_1.createPlugin)(
       if (totalIssues > 0) {
         (0, _types_1.sendFail)(`**FLUTTER ANALYZE** — ${totalIssues} ocorrência(s)`);
       }
+      if (untranslated.size > 0) {
+        console.log(
+          `flutter-analyze: sem tradução para ${[...untranslated].join(", ")} — rode tools/analyzer-translations/sync.cjs no danger-bot`
+        );
+      }
     } catch (error) {
       (0, _types_1.sendMessage)(
         "⚠️ **Flutter Analyze**: Erro ao executar análise. Verifique os logs."
@@ -154,6 +165,11 @@ exports.default = (0, _types_1.createPlugin)(
     }
   }
 );
+/**
+ * A mensagem do `flutter analyze` em pt-BR: a tabela de lints e diagnósticos comuns, depois as
+ * traduções geradas dos diagnósticos (com os nomes da mensagem) e, sem tradução, a mensagem
+ * original com um aviso.
+ */
 function translateFlutterAnalyzeMessage(message, ruleName) {
   const translations = {
     // ── Diagnostic messages (erros do compilador/analyzer) ──
@@ -576,9 +592,77 @@ function translateFlutterAnalyzeMessage(message, ruleName) {
     remove_deprecations_in_breaking_versions:
       "Remova membros depreciados em versões com breaking changes",
     avoid_futureor_void: "Evite FutureOr<void> — use Future<void>",
+    future_sync_value: "Para valores síncronos, `Future.syncValue` é mais eficiente",
+    no_runtimetype_tostring: "Evite chamar `toString()` em `runtimeType`",
+    prefer_for_elements_to_map_fromiterable:
+      "Prefira elementos `for` para montar maps a partir de iterables",
+    prefer_iterable_wheretype: "Prefira `whereType` para filtrar um iterable pelo tipo",
+    unnecessary_this_alias: "Use `this` direto em vez de guardá-lo numa variável local",
   };
   const translated = translations[ruleName];
-  return translated || message;
+  if (translated) return translated;
+  // diagnósticos do analyzer: a frase em pt-BR com os nomes que a mensagem original cita. A frase
+  // com mais texto fixo primeiro: `with {1}.` também casaria com `with {1}, which is included...`
+  const fixedText = (original) => original.replace(/\{\d+\}/g, "").length;
+  const pairs = [...(analyzer_diagnostics_1.DIAGNOSTIC_TRANSLATIONS[ruleName] ?? [])].sort(
+    (a, b) => fixedText(b[1]) - fixedText(a[1])
+  );
+  for (const [translation, original] of pairs) {
+    const filled = fillTranslation(message, translation, original);
+    if (filled !== null) return filled;
+  }
+  untranslated.add(ruleName);
+  return `Mensagem do analyzer, ainda sem tradução: ${message}`;
+}
+/** Palavras que o analyzer escreve sem aspas para dizer o tipo do membro (`The {0} '{1}'`). */
+const KIND_WORDS = {
+  class: "classe",
+  constructor: "construtor",
+  enum: "enum",
+  extension: "extension",
+  "extension type": "extension type",
+  field: "campo",
+  function: "função",
+  getter: "getter",
+  method: "método",
+  mixin: "mixin",
+  operator: "operador",
+  parameter: "parâmetro",
+  setter: "setter",
+  "type alias": "type alias",
+  "type parameter": "parâmetro de tipo",
+  variable: "variável",
+};
+/**
+ * A frase em pt-BR com os valores da mensagem do analyzer (`{0}`, `{1}`...), lidos comparando a
+ * mensagem com a frase original. `null` quando a frase original não bate com a mensagem (outro
+ * caso do mesmo código, ou texto de outra versão do analyzer). O `flutter analyze` tira o ponto
+ * final da mensagem, então a comparação ignora o ponto final.
+ */
+function fillTranslation(message, translation, original) {
+  const withoutPeriod = (text) => text.trim().replace(/\.$/, "");
+  const seen = [];
+  const quoted = new Set();
+  const parts = withoutPeriod(original).split(/(\{\d+\})/);
+  const pattern = parts
+    .map((part, i) => {
+      const index = /^\{(\d+)\}$/.exec(part)?.[1];
+      if (index === undefined) return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (parts[i - 1]?.endsWith("'") && parts[i + 1]?.startsWith("'")) quoted.add(index);
+      if (seen.includes(index)) return `\\k<p${index}>`;
+      seen.push(index);
+      return `(?<p${index}>.*?)`;
+    })
+    .join("");
+  const match = new RegExp(`^${pattern}$`, "s").exec(withoutPeriod(message));
+  if (match === null) return null;
+  return translation.replace(/\{(\d+)\}/g, (placeholder, index) => {
+    const value = match.groups?.[`p${index}`];
+    if (value === undefined) return placeholder;
+    if (quoted.has(index)) return value;
+    // sem aspas: o tipo do membro (`method`) ou uma lista (`'A' and 'B'`)
+    return KIND_WORDS[value] ?? value.replace(/,? and /g, " e ");
+  });
 }
 function getDocumentationLink(ruleName) {
   const diagnosticMessages = new Set([
@@ -675,8 +759,15 @@ function getDocumentationLink(ruleName) {
   if (undocumented.has(ruleName)) {
     return null;
   }
-  if (diagnosticMessages.has(ruleName)) {
+  if (
+    diagnosticMessages.has(ruleName) ||
+    analyzer_diagnostics_1.DOCUMENTED_DIAGNOSTICS.has(ruleName)
+  ) {
     return `https://dart.dev/tools/diagnostics/${ruleName}`;
+  }
+  // diagnóstico sem página na documentação: o comentário mostra só o código
+  if (analyzer_diagnostics_1.UNDOCUMENTED_DIAGNOSTICS.has(ruleName)) {
+    return null;
   }
   return `https://dart.dev/tools/linter-rules/${ruleName}`;
 }

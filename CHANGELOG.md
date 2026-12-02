@@ -8,6 +8,10 @@ As versões até a 4.0.0 foram reconstruídas a partir do histórico de commits 
 
 ## [Não publicado]
 
+### Corrigido
+
+- `flutter-analyze`: os diagnósticos do analyzer fora da tabela do plugin (erros de compilação e avisos, como `undefined_named_parameter` e `super_formal_parameter_without_associated_named`) saíam em inglês, com link para uma regra de lint que não existe. Agora todos os diagnósticos com página em dart.dev saem em pt-BR, com os nomes que a mensagem cita (``O parâmetro nomeado `x` não existe.``), e o link vai para a página do diagnóstico. As regras de lint `future_sync_value`, `no_runtimetype_tostring`, `prefer_for_elements_to_map_fromiterable`, `prefer_iterable_wheretype` e `unnecessary_this_alias` também ganharam tradução. O que ainda não tem tradução sai com o aviso *Mensagem do analyzer, ainda sem tradução*, e o código aparece no log do CI.
+
 ## [5.2.2] - 2026-11-27
 
 ### Corrigido

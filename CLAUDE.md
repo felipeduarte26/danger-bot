@@ -693,6 +693,7 @@ Exemplos completos por plataforma em [docs/pipelines/](docs/pipelines/README.md)
 - **Testes e gerados:** `DartFile.changed()` exclui os dois; `changed({ includeTests: true, includeGenerated: true })` traz tudo. O legado `getDartFiles()` é assíncrono e só exclui `_test.dart`.
 - **`path.isTest` × `/test/`:** `isTest` é a pasta de testes do pacote (fora de `lib/`); o esfera tem uma feature `lib/features/test/`, que é código de produção. Quem precisa da regra antiga ("qualquer `/test/` no caminho") usa `inFolder("test")`.
 - **Mudança no `domain-usecases`:** ele passou a analisar os `*_usecase.dart` (antes um filtro excluía todos) e reprova `Usecase` como casing errado. PRs que tocam usecases antigos com `Usecase` falham.
+- **Traduções do flutter-analyze:** as regras de lint ficam na tabela `translations` de `flutter-analyze.ts`; os diagnósticos do analyzer, em `tools/analyzer-translations/diagnostics.pt-BR.json`, que o `sync.cjs` transforma em `analyzer-diagnostics.ts` (gerado: não edite à mão). Ao atualizar o Flutter/Dart, ou quando o log do CI mostrar `flutter-analyze: sem tradução para ...`, rode `node tools/analyzer-translations/sync.cjs --check` ([README](tools/analyzer-translations/README.md)): ele compara a lista oficial de lints e os `messages.yaml` do analyzer do cache do pub com as traduções.
 - **Antes de mexer em heurísticas**, valide contra código real do time (esfera-web) num clone/cópia em diretório temporário. Nunca altere o repositório do projeto original.
 
 ## Referências
